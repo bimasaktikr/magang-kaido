@@ -72,7 +72,7 @@ return [
         ],
 
         'widgets' => [
-            'AccountWidget', 'FilamentInfoWidget',
+            'AccountWidget', 'FilamentInfoWidget', 'AdminStatsWidget', 'AdminLatestApplicationsWidget'
         ],
 
         'resources' => [],

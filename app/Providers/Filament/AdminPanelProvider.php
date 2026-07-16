@@ -62,29 +62,27 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('')
+            ->path('app')
             ->when($this->settings->login_enabled ?? true, fn($panel) => $panel->login(Login::class))
-            ->when($this->settings->registration_enabled ?? true, fn($panel) => $panel->registration())
+            ->when($this->settings->registration_enabled ?? true, fn($panel) => $panel->registration(\App\Filament\Pages\Auth\CustomRegister::class))
             ->when($this->settings->password_reset_enabled ?? true, fn($panel) => $panel->passwordReset())
-            ->emailVerification()
             ->colors([
                 'primary' => Color::Orange,
             ])
-            ->viteTheme('resources/css/filament/admin/theme.css')
             // ->visible(fn () => auth()->check() && !auth()->user()->hasRole('Applicant'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
                 \App\Filament\Pages\Dashboard::class,
                 BulkWorkMode::class,
-                ApplicationDocuments::class
-
+                ApplicationDocuments::class,
+                \App\Filament\Pages\ApplyIntern::class, // Menambahkan halaman form pendaftaran magang
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
+                \App\Filament\Widgets\AdminStatsWidget::class,
                 ApplicationStatusWidget::class,
+                \App\Filament\Widgets\AdminLatestApplicationsWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -151,7 +149,7 @@ class AdminPanelProvider extends PanelProvider
             BreezyCore::make()
                 ->myProfile(
                     shouldRegisterUserMenu: true, // Sets the 'account' link in the panel User Menu (default = true)
-                    shouldRegisterNavigation: true, // Adds a main navigation item for the My Profile page (default = false)
+                    shouldRegisterNavigation: false, // Adds a main navigation item for the My Profile page (default = false)
                     navigationGroup: 'Settings', // Sets the navigation group for the My Profile page (default = null)
                     hasAvatars: true, // Enables the avatar upload form component (default = false)
                     slug: 'my-profile'
@@ -179,20 +177,31 @@ class AdminPanelProvider extends PanelProvider
                 ])
                 ->registration(true)
                 ->createUserUsing(function (string $provider, SocialiteUserContract $oauthUser, FilamentSocialitePlugin $plugin) {
-                    $user = User::firstOrNew([
-                        'email' => $oauthUser->getEmail(),
-                    ]);
+                    $settings = app(\App\Settings\KaidoSetting::class);
+                    $user = User::where('email', $oauthUser->getEmail())->first();
+
+                    if (!$user) {
+                        // Jika user belum ada (baru) dan pendaftaran ditutup, tolak!
+                        if (!($settings->registration_enabled ?? true)) {
+                            throw \Illuminate\Validation\ValidationException::withMessages([
+                                'email' => 'Maaf, pendaftaran magang saat ini sedang ditutup.'
+                            ]);
+                        }
+                        
+                        $user = new User();
+                        $user->email = $oauthUser->getEmail();
+                    }
+
                     $user->name = $oauthUser->getName();
-                    $user->email = $oauthUser->getEmail();
                     $user->email_verified_at = now();
                     $user->save();
 
-                    $user->assignRole('Applicant');
-
-                    // Log::info('Returning user from Socialite:', ['user' => get_class($user)]);
+                    if (!$user->hasRole('Applicant')) {
+                        $user->assignRole('Applicant');
+                    }
 
                     Log::debug('User after save:', [
-                        'is_authenticatable' => $user instanceof Authenticatable, // Should be `true`
+                        'is_authenticatable' => $user instanceof Authenticatable,
                         'class' => get_class($user),
                     ]);
 

@@ -7,10 +7,23 @@ use App\Filament\Widgets\ApplicationStatusWidget;
 
 class Dashboard extends BaseDashboard
 {
-    public function getWidgets(): array
+    // Menggunakan default widget dari AdminPanelProvider
+
+    public function mount()
     {
-        return [
-            ApplicationStatusWidget::class,
-        ];
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        if ($user && $user->hasRole('Applicant')) {
+            $student = \App\Models\Student::where('user_id', $user->id)->first();
+            $hasApplication = false;
+            
+            if ($student) {
+                $hasApplication = \App\Models\Application::where('student_id', $student->id)->exists();
+            }
+            
+            if (!$hasApplication) {
+                $this->redirectRoute('filament.admin.pages.apply-intern');
+            }
+        }
     }
 }

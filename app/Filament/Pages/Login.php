@@ -61,9 +61,7 @@ class Login extends BaseLogin
         parent::mount();
 
         $this->form->fill([
-            'email' => 'admin@admin.com',
-            'password' => 'password',
-            'remember' => true,
+            // Kosongkan agar aman di production
         ]);
     }
     /**

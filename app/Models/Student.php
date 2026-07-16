@@ -39,6 +39,11 @@ class Student extends Model
         return $this->hasMany(Application::class);
     }
 
+    public function university()
+    {
+        return $this->belongsTo(University::class);
+    }
+
     public function scopeActiveIntern($query)
     {
         return $query->whereHas('applications', function ($q) {

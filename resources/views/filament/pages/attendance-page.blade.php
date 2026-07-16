@@ -54,9 +54,9 @@
             </div>
 
             {{-- <div class="mb-8 text-center"> --}}
-                <div class="inline-block my-4 w-full bg-orange-600 rounded-xl shadow-lg dark:bg-orange-800">
+                <div class="inline-block my-4 w-full bg-primary-600 rounded-xl shadow-lg dark:bg-primary-800">
                     <button onclick="openAttendanceModal()"
-                        class="px-5 py-2.5 w-full text-sm font-medium text-white rounded-lg bg-primary focus:outline-none hover:bg-green-800 focus:ring-4 focus:ring-green-300 dark:hover:bg-green-700 dark:focus:ring-green-800">
+                        class="px-5 py-2.5 w-full text-sm font-medium text-white rounded-lg hover:bg-primary-500 focus:ring-4 focus:ring-primary-300 dark:hover:bg-primary-700 dark:focus:ring-primary-800 transition-colors">
                         Presensi
                     </button>
                 </div>

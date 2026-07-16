@@ -24,6 +24,11 @@ class ApplicationResource extends Resource
 
     protected static ?string $navigationGroup = 'Internship';
 
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::where('status', 'diproses')->count() ?: null;
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -101,7 +106,7 @@ class ApplicationResource extends Resource
                 //
             ])
             ->actions([
-                // Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make(),
                 Tables\Actions\ViewAction::make(), // <— NEW
                 Tables\Actions\DeleteAction::make(),
 
